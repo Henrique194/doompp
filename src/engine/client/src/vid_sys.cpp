@@ -39,7 +39,7 @@ void Video::init() {
         return;
     }
     if (SDL_Init(SDL_INIT_VIDEO)) {
-        PANIC("failed to initialize video system: %s", SDL_GetError());
+        PANIC("Failed to initialize video system: %s", SDL_GetError());
     }
     createWindow();
     createRenderer();
@@ -50,8 +50,8 @@ void Video::shutdown() {
     if (!initialized) {
         return;
     }
-    destroyWindow();
     destroyRenderer();
+    destroyWindow();
     SDL_QuitSubSystem(SDL_INIT_VIDEO);
     initialized = false;
 }
@@ -68,7 +68,7 @@ static void createWindow() {
     u32 flags = SDL_WINDOW_ALLOW_HIGHDPI | SDL_WINDOW_FULLSCREEN_DESKTOP;
     window = SDL_CreateWindow(PACKAGE_STRING, x, y, w, h, flags);
     if (!window) {
-        PANIC("failed to create window: %s", SDL_GetError());
+        PANIC("Failed to create window: %s", SDL_GetError());
     }
     SDL_SetWindowMinimumSize(window, 320, 240);
     grabMouse();
@@ -84,7 +84,7 @@ static void createRenderer() {
     u32 flags = SDL_RENDERER_TARGETTEXTURE;
     renderer = SDL_CreateRenderer(window, index, flags);
     if (!renderer) {
-        PANIC("failed to create video renderer: %s", SDL_GetError());
+        PANIC("Failed to create video renderer: %s", SDL_GetError());
     }
     // Blank out the full screen area in case there is any junk in
     // the borders that won't otherwise be overwritten.

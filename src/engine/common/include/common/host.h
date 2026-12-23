@@ -25,11 +25,16 @@
 #define PANIC(fmt, ...)                                                        \
     Host::error("ERROR [%s]: " fmt, __func__ __VA_OPT__(, ) __VA_ARGS__)
 
+#define PRINTF(fmt, ...) Host::printf(fmt __VA_OPT__(, ) __VA_ARGS__)
+
 class Host {
   public:
     [[noreturn]] static void run(int argc, char** argv);
     [[noreturn]] static void quit();
     [[noreturn]] static void error(const char* fmt, ...);
+
+    static void printf(const char* fmt, ...);
+    static const char* va(const char* fmt, ...);
 
     static u32 getTime();
     static void sleep(u32 ms);
@@ -38,11 +43,9 @@ class Host {
     static void init(int argc, char** argv);
     static void shutdown();
 
-    static void initTimer();
-    static void shutdownTimer();
-
     static void initEvents();
     static void shutdownEvents();
+    static u32 pumpEvents();
     static void eventLoop();
 
     [[noreturn]] static void runLoop();
@@ -54,27 +57,9 @@ enum class EventType : u32 {
     Quit,
 };
 
-struct EventQuit {
-    EventType type;
-    u32 time;
-};
-
 union Event {
     struct {
         EventType type;
         u32 time;
     };
-    EventQuit quit;
-
-    static Event noneEv(u32 ms) {
-        return {EventType::None, ms};
-    }
-
-    static Event quitEv(u32 ms) {
-        return {.quit = {EventType::Quit, ms}};
-    }
-
-    operator bool() const {
-        return type != EventType::None;
-    }
 };

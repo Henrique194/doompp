@@ -25,4 +25,4 @@ CMakeUserPresets.json
 .DS_Store
 
 # Game Data
-id1/
+base/

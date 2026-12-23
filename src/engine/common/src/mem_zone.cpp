@@ -41,7 +41,7 @@ MemZone* MemZone::create(u32 mb) {
     u32 alloc_size = mb * 1024 * 1024;
     byte* buf = (byte*) std::calloc(alloc_size, 1);
     if (!buf) {
-        PANIC("failed to allocate zone");
+        PANIC("Failed to allocate zone");
     }
     auto zone = (MemZone*) buf;
     auto block = (MemBlock*) (buf + ZONE_HEADER);
@@ -77,23 +77,23 @@ MemTag MemZone::getTag(void* ptr) {
 
 void MemZone::checkHeap() {
     if (this->used > this->size) {
-        PANIC("used memory exceeds total memory");
+        PANIC("Used memory exceeds total memory");
     }
     MemBlock* start = &this->list.head;
     MemBlock* block = start->next;
     while (block->next != start) {
         MemBlock* next = block->next;
         if (block->id != ZONE_ID || next->id != ZONE_ID) {
-            PANIC("block with invalid id");
+            PANIC("Block with invalid id");
         }
         if (!block->tag && !next->tag) {
-            PANIC("two consecutive free blocks");
+            PANIC("Two consecutive free blocks");
         }
         if (next->prev != block) {
-            PANIC("next block has broken back link");
+            PANIC("Next block has broken back link");
         }
         if ((byte*) block + block->size != (byte*) next) {
-            PANIC("non-contiguous blocks");
+            PANIC("Non-contiguous blocks");
         }
         block = next;
     }
@@ -103,7 +103,7 @@ void* MemZone::malloc(u32 size, MemTag tag) {
     size = ALIGN_SIZE(size + BLOCK_HEADER);
     MemBlock* block = list.allocBlock(size, tag);
     if (!block) {
-        PANIC("failed to allocate %d bytes", size);
+        PANIC("Failed to allocate %d bytes", size);
     }
     this->used += size;
 #ifdef DEBUG
@@ -115,7 +115,7 @@ void* MemZone::malloc(u32 size, MemTag tag) {
 void MemZone::free(void* ptr) {
     auto block = (MemBlock*) ((byte*) ptr - BLOCK_HEADER);
     if (block->id != ZONE_ID) {
-        PANIC("attempted to free pointer with invalid id");
+        PANIC("Attempted to free pointer with invalid id");
     }
     this->used -= block->size;
     list.freeBlock(block);

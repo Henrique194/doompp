@@ -17,34 +17,8 @@
  * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  */
 
-#include "common/host.h"
-#include <SDL2/SDL.h>
+#pragma once
 
-static bool initialized = false;
-static u32 start_time = 0;
+#define CONCAT(a, b) CONCAT_INNER(a, b)
 
-void Host::initTimer() {
-    if (initialized) {
-        return;
-    }
-    if (SDL_InitSubSystem(SDL_INIT_TIMER)) {
-        PANIC("failed to initialize timer: %s", SDL_GetError());
-    }
-    start_time = SDL_GetTicks();
-    initialized = true;
-}
-
-void Host::shutdownTimer() {
-    if (initialized) {
-        SDL_QuitSubSystem(SDL_INIT_TIMER);
-        initialized = false;
-    }
-}
-
-u32 Host::getTime() {
-    return SDL_GetTicks() - start_time;
-}
-
-void Host::sleep(u32 ms) {
-    SDL_Delay(ms);
-}
+#define CONCAT_INNER(a, b) a##b

@@ -22,72 +22,90 @@
 
 static bool initialized = false;
 
-// Maximum number of events that can be queued.
-static constexpr u32 MAX_EVENTS = 256;
-// Circular buffer for queued events.
-static Event events[MAX_EVENTS];
-// Index of the next event to read.
+// Maximum number of events that can be cached.
+static constexpr u32 MAX_CACHED = 512;
+// Circular buffer for cached events.
+static Event cached[MAX_CACHED];
+// Index of the next cached event to read.
 static u32 head = 0;
-// Index of the next position to write.
+// Index of the next position to cache event.
 static u32 tail = 0;
 
+static void cacheEvent(Event ev);
 static Event getEvent();
-static void pollEvents();
+static Event pollEvent();
 
 void Host::initEvents() {
     if (initialized) {
         return;
     }
+    if (SDL_InitSubSystem(SDL_INIT_TIMER)) {
+        PANIC("Failed to initialize timer: %s", SDL_GetError());
+    }
     if (SDL_InitSubSystem(SDL_INIT_EVENTS)) {
-        PANIC("failed to initialize events system: %s", SDL_GetError());
+        PANIC("Failed to initialize events system: %s", SDL_GetError());
     }
     initialized = true;
 }
 
 void Host::shutdownEvents() {
-    if (initialized) {
-        SDL_QuitSubSystem(SDL_INIT_EVENTS);
-        initialized = false;
+    if (!initialized) {
+        return;
+    }
+    SDL_QuitSubSystem(SDL_INIT_EVENTS);
+    SDL_QuitSubSystem(SDL_INIT_TIMER);
+    initialized = false;
+}
+
+u32 Host::pumpEvents() {
+    if (!initialized) {
+        return 0;
+    }
+    while (true) {
+        Event ev = pollEvent();
+        if (ev.type == EventType::None) {
+            return ev.time;
+        }
+        cacheEvent(ev);
     }
 }
 
 void Host::eventLoop() {
-    while (auto ev = getEvent()) {
+    while (true) {
+        Event ev = getEvent();
         switch (ev.type) {
+            case EventType::None:
+                return;
             case EventType::Quit:
                 Host::quit();
                 break;
-            default:
-                break;
         }
     }
+}
+
+static void cacheEvent(Event ev) {
+    cached[tail++ % MAX_CACHED] = ev;
 }
 
 static Event getEvent() {
-    if (head == tail) {
-        pollEvents();
-    }
     if (head != tail) {
-        Event ev = events[tail++];
-        tail = tail % MAX_EVENTS;
-        return ev;
+        return cached[head++ % MAX_CACHED];
     }
-    u32 ms = Host::getTime();
-    return Event::noneEv(ms);
+    return pollEvent();
 }
 
-static void pollEvents() {
+static Event pollEvent() {
     SDL_Event ev;
     while (SDL_PollEvent(&ev)) {
+        u32 ms = ev.common.timestamp;
         switch (ev.type) {
-            case SDL_QUIT: {
-                u32 ms = ev.quit.timestamp;
-                events[head++] = Event::quitEv(ms);
-                break;
-            }
             default:
-                continue;
+                // Ignore unknown events.
+                break;
+            case SDL_QUIT:
+                return {EventType::Quit, ms};
         }
-        head = head % MAX_EVENTS;
     }
+    u32 ms = SDL_GetTicks();
+    return {EventType::None, ms};
 }

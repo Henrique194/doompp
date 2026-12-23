@@ -8,7 +8,7 @@ set(PACKAGE_STRING "${PROJECT_NAME} ${PROJECT_VERSION}")
 
 configure_file(${CONFIG_H_IN} "${CMAKE_CURRENT_BINARY_DIR}/config.h")
 
-set(SRC_FILES main.c)
+set(SRC_FILES src/main.c)
 add_library(${PACKAGE_TARNAME} SHARED ${SRC_FILES})
 target_include_directories(${PACKAGE_TARNAME} PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 set_target_properties(${PACKAGE_TARNAME} PROPERTIES PREFIX "")

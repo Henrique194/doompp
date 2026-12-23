@@ -1,10 +1,12 @@
 set(LIB common)
 
 add_library(${LIB} STATIC
+    src/file_io.cpp
+    src/file_sys.cpp
+    src/file_wad.cpp
     src/host_event.cpp
     src/host_frame.cpp
     src/host_sys.cpp
-    src/host_time.cpp
     src/mem_sys.cpp
     src/mem_zone.cpp
 )

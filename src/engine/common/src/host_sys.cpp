@@ -18,6 +18,7 @@
  */
 
 #include "common/host.h"
+#include "common/fs.h"
 #include "common/memory.h"
 #include "client/client.h"
 #include "server/server.h"
@@ -26,8 +27,10 @@
 #include <cstdio>
 #include <cstdlib>
 
+// Maximum size of printing message.
+static constexpr u32 MAX_MSG = 1024;
 // Tracks whether the application has entered error mode.
-static bool error_entered = false;
+static bool error_mode = false;
 
 void Host::run(int argc, char** argv) {
     // Init subsystems.
@@ -40,21 +43,21 @@ void Host::quit() {
     // If we are in error mode, avoid shutting
     // down subsystems, as this could trigger
     // a recursive error.
-    if (!error_entered) {
+    if (!error_mode) {
         Host::shutdown();
     }
     std::exit(EXIT_SUCCESS);
 }
 
 void Host::error(const char* fmt, ...) {
-    static char error[1024];
+    static char error[MAX_MSG];
     va_list ap;
 
-    if (error_entered) {
+    if (error_mode) {
         std::fprintf(stderr, "ERROR: recursive error after: %s\n", error);
         std::exit(EXIT_FAILURE);
     }
-    error_entered = true;
+    error_mode = true;
 
     va_start(ap, fmt);
     std::vsnprintf(error, sizeof(error), fmt, ap);
@@ -67,10 +70,41 @@ void Host::error(const char* fmt, ...) {
     std::exit(EXIT_FAILURE);
 }
 
+void Host::printf(const char* fmt, ...) {
+    char msg[MAX_MSG];
+    va_list ap;
+
+    va_start(ap, fmt);
+    std::vsnprintf(msg, sizeof(msg), fmt, ap);
+    va_end(ap);
+
+    // Echo to terminal.
+    std::printf("%s\n", msg);
+}
+
+const char* Host::va(const char* fmt, ...) {
+    static char msg[MAX_MSG];
+    va_list ap;
+
+    va_start(ap, fmt);
+    std::vsnprintf(msg, sizeof(msg), fmt, ap);
+    va_end(ap);
+
+    return msg;
+}
+
+u32 Host::getTime() {
+    return Host::pumpEvents();
+}
+
+void Host::sleep(u32 ms) {
+    SDL_Delay(ms);
+}
+
 void Host::init(int argc, char** argv) {
-    Host::initTimer();
-    Mem::init();
     Host::initEvents();
+    Mem::init();
+    FileSys::init();
     Client::init();
     Server::init();
 }
@@ -78,8 +112,8 @@ void Host::init(int argc, char** argv) {
 void Host::shutdown() {
     Server::shutdown();
     Client::shutdown();
-    Host::shutdownEvents();
+    FileSys::shutdown();
     Mem::shutdown();
-    Host::shutdownTimer();
+    Host::shutdownEvents();
     SDL_Quit();
 }

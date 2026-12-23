@@ -52,7 +52,7 @@ void Mem::shutdown() {
 
 void* Mem::malloc(u32 size) {
     if (!initialized) {
-        PANIC("memory system not initialized");
+        PANIC("Memory system not initialized");
     }
     if (!size) {
         return nullptr;
@@ -68,10 +68,10 @@ void* Mem::malloc(u32 size) {
 
 void Mem::free(void* ptr) {
     if (!initialized) {
-        PANIC("memory system not initialized");
+        PANIC("Memory system not initialized");
     }
     if (!ptr) {
-        PANIC("attempted to free NULL pointer");
+        PANIC("Attempted to free NULL pointer");
     }
     switch (MemZone::getTag(ptr)) {
         case TAG_SMALL:
@@ -84,13 +84,13 @@ void Mem::free(void* ptr) {
             large_zone->free(ptr);
             break;
         case TAG_FREE:
-            PANIC("attempted to free an already-freed pointer");
+            PANIC("Attempted to free an already-freed pointer");
             break;
         case TAG_STATIC:
-            PANIC("attempted to free static memory");
+            PANIC("Attempted to free static memory");
             break;
         default:
-            PANIC("attempted to free pointer with unknown tag");
+            PANIC("Attempted to free pointer with unknown tag");
             break;
     }
 }
@@ -99,12 +99,16 @@ void* operator new(size_t size) {
     return Mem::malloc(size);
 }
 
-void operator delete(void* ptr, size_t size) noexcept {
+void* operator new[](size_t size) {
+    return Mem::malloc(size);
+}
+
+void operator delete(void* ptr) noexcept {
     Mem::free(ptr);
 }
 
-void* operator new[](size_t size) {
-    return Mem::malloc(size);
+void operator delete(void* ptr, size_t size) noexcept {
+    Mem::free(ptr);
 }
 
 void operator delete[](void* ptr) noexcept {
