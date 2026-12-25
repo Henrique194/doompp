@@ -33,8 +33,3 @@ add_executable(${DCC_TESTS}
     tests/parser.cpp
 )
 target_link_libraries(${DCC_TESTS} PRIVATE ${DCC_LIB} Catch2::Catch2WithMain)
-
-if(MSVC)
-    set_target_properties(${PACKAGE_TARNAME} PROPERTIES LINK_FLAGS "/MANIFEST:NO")
-    set_target_properties(${DCC_TESTS} PROPERTIES LINK_FLAGS "/MANIFEST:NO")
-endif()

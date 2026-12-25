@@ -8,6 +8,12 @@ set(PACKAGE_LICENSE "GNU General Public License, version 3")
 set(CONFIG_H_IN "${CMAKE_SOURCE_DIR}/cmake/config.h.in")
 
 add_compile_definitions($<$<CONFIG:Debug>:DEBUG>)
+if(MSVC)
+    # Enable support for __VA_OPT__ macro.
+    add_compile_options("/Zc:preprocessor")
+    # Disable manifest generation.
+    add_link_options("/MANIFEST:NO")
+endif()
 
 # Doom C Compiler
 add_subdirectory("src/dcc")
